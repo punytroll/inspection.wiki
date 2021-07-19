@@ -25,3 +25,11 @@ The only way to make this possible is to transform the procedural description in
 # The alternative
 
 Starting from a structural file format description, it is the responsibility of the automated file reading system, to detect dependencies between these fields and generate an execution plan. It should also be possible to degenerate this general execution plan to the **fastest** execution plan, which just finds the positions and lengths of the top-level fields. And if it is possible to **degenerate** a general plan to a fastest plan, it should certainly be possible to **generate** the fastest plan on the fly.
+
+# Execution plan
+
+But what is an execution plan? Currently, the execution plan is implicitly given by the file format description that is basically structural information about sequences and nestings of fields. Implicitly, this description isgiving rise to the procedural information, merely by treating the structural pieces as atomic blocks of execution that are processed from top to bottom, regardless of any nesting.
+
+But this is a failed approach, I realize now, simply because it is built on the assumption, that data inside a file is ordered logically from file beginning to file end. When this logical order is broken, it becomes necessary to seek to different positions in the file to retrieve and/or calculate values needed to seek to other positions in the file. Thus, this approach MUST sacrifice its structural basis and employ tricks to priorize the reading order over the structural description.
+
+What is really needed is a simple, linear execution plan. Not linear and simple as in a one dimensional list of steps to follow, because file formats generally are not that easy. Rather, a sort of "program", that can be followed, top to bottom, telling an execution engine where to seek in the file, what to read and what to calculate. It will require conditional execution and loops, because that is how files are built. It will require variables, because the calculation of a new seek position may depend on a number of input values, which need to be referenced by the program.
